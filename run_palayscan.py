@@ -44,12 +44,19 @@ def kill_existing_cloudflared():
 
 # --- 3. CONFIGURATION & GITHUB SYNC ---
 def update_api_config(url):
-    """Writes the active tunnel URL into api_config.js."""
+    """Writes the active tunnel URL into api_config.js (same-origin on localhost/tunnel, tunnel URL on Vercel)."""
     content = f"""// =========================================================================
 // PALAYSCAN API CONFIGURATION
 // =========================================================================
 // Auto-configured by PalayScan Launcher
-const API_BASE_URL = '{url}';
+const _PALAYSCAN_TUNNEL_URL = '{url}';
+const _isDirectBackend = (
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname.endsWith('.trycloudflare.com') ||
+    window.location.port === '5000'
+);
+const API_BASE_URL = _isDirectBackend ? window.location.origin : _PALAYSCAN_TUNNEL_URL;
 """
     with open(API_CONFIG, "w", encoding="utf-8") as f:
         f.write(content)
