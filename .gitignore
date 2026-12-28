@@ -1,0 +1,21 @@
+# Palayscan .gitignore
+backend/dataset/
+backend/uploads/
+backend/__pycache__/
+frontend/__pycache__/
+__pycache__/
+*.pyc
+*.bak
+*.exe
+*.npy
+.vscode/
+
+database_backup.json
+backend/database_backup.json
+backend/aiven_backup_data.json
+.env
+*.env
+backend/.env
+backend/model_backups/
+model_backups/
+backend/.git

@@ -1,0 +1,166 @@
+<!DOCTYPE html> <!-- Standard HTML5 declaration -->
+<html lang="en"> <!-- Root element defining the language -->
+
+<head>
+    <meta charset="UTF-8"> <!-- Set character encoding for international text support -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Ensure proper scaling on mobile devices -->
+    <title>PALAYSCAN | Rice Disease Detection System</title>
+    
+    <!-- External Assets and Styling -->
+    <link rel="stylesheet" href="style.css?v=17"> <!-- Link to the custom Glassmorphism CSS design system -->
+    <link rel="stylesheet" href="vendor/poppins.css"> <!-- Self-hosted Poppins font (works offline) -->
+    
+    <!-- Core External Libraries -->
+    <script src="vendor/chart.umd.min.js"></script> <!-- Library for health visualization charts -->
+    <script src="vendor/html2pdf.bundle.min.js"></script> <!-- Library for generating PDF reports -->
+    
+    <!-- PWA (Progressive Web App) Configuration -->
+    <link rel="manifest" href="manifest.json"> <!-- Configuration for mobile installation -->
+    <meta name="theme-color" content="#4caf50"> <!-- Mobile browser header color -->
+</head>
+
+<body>
+    <!-- Main Application Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <span class="logo-icon">🌾</span> <!-- Branding icon -->
+                <h1>PALAYSCAN</h1>
+            </div>
+            <div id="headerActions" class="header-actions">
+                <!-- Filled dynamically via app.js -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Core Content Container -->
+    <main>
+        <div class="upload-container">
+            <!-- SECTION 1: The Interactive Upload Zone (Displayed by default) -->
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📷</div> <!-- Action prompt icon -->
+                <h2>Analyze Your White Rice</h2>
+                <p>Select a clear image of your rice leaves to start the diagnostic.</p>
+                <input type="file" id="imageUpload" accept="image/*" style="display: none;"> <!-- Hidden file input for custom styling -->
+                <label for="imageUpload" class="upload-btn">Choose Image</label> <!-- Styled button triggering the input -->
+            </div>
+
+            <!-- SECTION 2: Image Preview & Weather Analysis (Displayed after file selection) -->
+            <div id="uploadPreview" class="upload-preview" style="display: none;">
+                <h3>Selected Image</h3>
+                <img id="previewImage" src="#" alt="Preview"> <!-- <img> tag where the user photo is displayed -->
+                
+                <!-- Automated Weather-Context Alert Box -->
+                <div id="weatherWarningBox" style="display: none; background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; margin-top: 20px; font-size: 0.9rem; border: 1px solid #ffeeba;"></div>
+
+                <!-- Post-upload Action Buttons -->
+                <div class="preview-actions">
+                    <button type="button" id="changeImageBtn" class="secondary-btn">Choose Different Image</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: AI Diagnostic Results (Injected dynamically via app.js) -->
+        <div id="results" class="results-container" style="display: none;"></div>
+    </main>
+
+    <!-- Formal PDF Report Template (Hidden by default, used by html2pdf) -->
+    <div id="pdfReportTemplate" style="display: none;">
+        <div>
+            <!-- Official Municipal Agriculture Office Letterhead Header -->
+            <div class="official-report-header-banner">
+                <img src="iso_header_test.jpg" alt="Republic of the Philippines • Province of La Union • Municipality of Bacnotan • Municipal Agriculture Office" class="official-iso-letterhead">
+            </div>
+
+            <div class="report-header">
+                <div class="report-header-left">
+                    <div class="report-title-group">
+                        <span class="iso-doc-badge">OFFICIAL MUNICIPAL DIAGNOSTIC REPORT</span>
+                        <h2>RICE CROP HEALTH ANALYSIS REPORT</h2>
+                        <p style="margin:2px 0 0; font-size:7.5pt; color:#64748b; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">PalayScan AI Surveillance & Agricultural Extension Service</p>
+                    </div>
+                </div>
+                <div class="report-header-right">
+                    <div class="stamp-circle">🌾<br>PALAYSCAN<br>VERIFIED</div>
+                </div>
+            </div>
+
+            <div class="report-scan-details" style="margin-top: 5px;">
+                <div class="rsd-header">SCAN DETAILS & JURISDICTION METADATA</div>
+                <div class="rsd-body">
+                    <div class="rsd-col">
+                        <p><strong>Scan ID:</strong> <span id="repScanId"></span></p>
+                        <p><strong>Farmer Name / Account:</strong> <span id="repUserId"></span></p>
+                    </div>
+                    <div class="rsd-col">
+                        <p><strong>Date & Time of Analysis:</strong> <span id="repDate"></span></p>
+                        <p><strong>Field Location:</strong> <span id="repLocation"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-main-grid" style="margin-top: 6px;">
+                <div class="report-left-col">
+                    <h3 class="rm-section-title">INFECTION LEVEL</h3>
+                    <div class="rep-score-circle" id="repScoreCircle">
+                        <span class="rep-score-value" id="repScoreValue" style="font-size: 20pt;"></span>
+                        <span class="rep-score-label" id="repScoreLabel">INFECTION LEVEL</span>
+                    </div>
+                    <div class="rep-breakdown-box" style="margin: 6px 0; font-size: 8.2pt; color: #334155; line-height: 1.5; background: #f8fafc; padding: 5px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                        <div><strong>Healthy Percentage =</strong> <span id="repHealthyPct" style="color: #16a34a; font-weight: bold;"></span></div>
+                        <div><strong>Not Healthy Detected =</strong> <span id="repNotHealthyPct" style="font-weight: bold;"></span></div>
+                    </div>
+                    <div class="rep-overall-assessment" style="font-size: 8pt; line-height: 1.4;">
+                        <strong>Overall Field Assessment:</strong> <span id="repAssessment"></span>
+                    </div>
+                </div>
+                
+                <div class="report-right-col">
+                    <h3 class="rm-section-title green-title" style="margin-bottom: 4px;">DISEASE ANALYSIS</h3>
+                    <div class="rep-primary-detect">
+                        <p><strong>Primary Detection:</strong></p>
+                        <h4 id="repDiseaseName"></h4>
+                    </div>
+                    <div class="rep-confidence-box">
+                        <p>Match Confidence: [<span id="repConfidenceVal"></span>]</p>
+                        <div class="rep-conf-bar"><div class="rep-conf-fill" id="repConfFill"></div></div>
+                        <p class="rep-conf-text" id="repConfText"></p>
+                    </div>
+                    <div class="rep-system-profile">
+                        <strong>System Disease Profile:</strong>
+                        <p id="repProfileText"></p>
+                    </div>
+
+                    <h3 class="rm-section-title" style="margin-top: 5px; margin-bottom: 3px;">DIAGNOSTIC VISUALIZATION</h3>
+                    <div class="rep-visualization-box">
+                        <p class="rep-vis-id">Visualization ID: [<span id="repVisId"></span>]</p>
+                        <img id="repHighlightImg" src="" alt="Diagnostic Highlight" style="max-height: 95px; object-fit: contain;">
+                        <p class="rep-vis-caption">Infected areas are highlighted in red for your review.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-footer-section" style="margin-top: 6px;">
+                <h3 class="rm-section-title" style="margin-bottom: 3px; font-size: 9pt;">SYSTEM RECOMMENDATIONS & NEXT STEPS</h3>
+                <div class="rep-recommendation-box" id="repRec1" style="font-size: 7.5pt; padding: 4px 8px; margin-bottom: 2px;"></div>
+                <div class="rep-recommendation-box" id="repRec2" style="font-size: 7.5pt; padding: 4px 8px; margin-bottom: 2px;"></div>
+                <div class="rep-recommendation-box" id="repRec3" style="font-size: 7.5pt; padding: 4px 8px;">Coordinate with the Bacnotan Municipal Agriculture Office for technical field verification.</div>
+            </div>
+        </div>
+
+        <!-- Official ISO Footer Bar -->
+        <div class="iso-official-footer" style="margin-top: 6px;">
+            <span>PalayScan Crop Surveillance System • Municipal Agriculture Office, Bacnotan, La Union</span>
+            <span>Certified Official Municipal Diagnostic Record • ISO-9001 Format</span>
+        </div>
+    </div>
+    <!-- Core Logic Scripts -->
+    <script src="api_config.js"></script>
+    <script src="offline_queue.js?v=1"></script> <!-- Offline scan queue (stores scans while offline, syncs later) -->
+    <script src="app.js?v=8"></script> <!-- Main frontend engine orchestrating analysis and UI updates -->
+    
+    <!-- Service Worker Registration for PWA Features (Offline Mode) -->
+    <script src="pwa.js"></script>
+</body>
+
+</html>
