@@ -2,4 +2,4 @@
 // PALAYSCAN API CONFIGURATION
 // =========================================================================
 // Auto-configured by PalayScan Launcher
-const API_BASE_URL = 'https://projector-abstracts-aviation-prisoner.trycloudflare.com';
+const API_BASE_URL = 'https://memorial-arkansas-ser-hand.trycloudflare.com';
